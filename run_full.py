@@ -276,8 +276,8 @@ PROMPTS = [
     "The most merciful thing in the world, I think, is the inability of the human mind",
     # EN — R'lyeh: kotwica domeny (miasto, ocean, geometria)
     "R'lyeh, where dead Cthulhu waits dreaming, lies under the Pacific in a city of monstrous",
-    # PL — otwarcie Lovecrafta (styl, nie kalka tlumaczowa)
-    "Najlaskawszą rzeczą na świecie jest chyba niemożność",
+    # PL — scena z opowiadania: morze cofa sie i odsłania R'lyeh (kotwica domeny)
+    "Gdy morze nagle cofnęło się od brzegu, odsłaniając czarny błotnisty szczyt, rybacy",
     # PL — styl grozy: relacja sledcza w duchu opowiesci
     "Inspektor wziął ode mnie zeznania i kazał opisać tę potworną rzeźbę, którą znaleziono",
     # PL — kult w gorach Chin: narrator w duchu "pogan bez imion"
