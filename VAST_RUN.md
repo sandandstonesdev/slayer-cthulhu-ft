@@ -20,6 +20,11 @@ cd slayer-ft && python tests/test_conventions.py && cd ..   # 7 x OK zanim odpal
 
 ## Run — po jednej komendzie na etap (każda drukuje co robi)
 
+Długie kroki (MT ~15-35 min, retusz ~1-2 h) możesz odpalać na dwa sposoby —
+ta sama logika, jeden kod:
+
+**GUI (JupyterLab Terminal) — krótsze etapy i przegląd wyników:**
+
 ```bash
 python run_full.py corpus      # 1.x  korpus EN + rights log (~1 min)
 python run_full.py mt          # 2.1  MADLAD pełny korpus (~15-35 min)
@@ -28,6 +33,20 @@ python run_full.py pl-split    # 2.3-2.5 sanity + mirror split + FIX[41] + right
 python run_full.py cpt         # 3.x  LoRA r32, --epochs 3 (~10 min) + monitoring val CE
 python run_full.py bench1      # 4.x  held-out PPL EN/PL + generowanie przed/po (widok obok-obok)
 ```
+
+**Terminal (SSH/nohup) — długie kroki w tle, wznowienie po crashu:**
+
+```bash
+nohup python scripts/mt_full.py > mt.log 2>&1 &       # po zakonczeniu: data/raw/cthulhu_pl_mt.txt
+tail -f mt.log                                        # Ctrl+C nie zabija procesu (nohup + tlo)
+nohup python scripts/retusz_full.py > retusz.log 2>&1 &   # dopiero PO mt; wynik: cthulhu_pl_retusz.txt
+tail -f retusz.log
+```
+
+Skrypty piszą przyrostowo `.partial` (JSONL po batchu/akapicie) i finalnie robią
+atomowe domknięcie (tmp + rename). Crash/prepaid = odpal ponownie tę samą
+komendę — wznowi od ostatniego batcha/akapitu. `run_full.py mt`/`retouch`
+odpalają dokładnie te same skrypty, tylko synchronicznie.
 
 Między `bench1` a `sft` jest JEDEN krok ręczny (wymaga człowieka, nie GPU):
 

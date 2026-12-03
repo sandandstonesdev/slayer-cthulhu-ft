@@ -14,7 +14,9 @@ slayer-cthulhu-mt-projekt/
 ├── run_tests.cmd             ← 2x klik = testy konwencji slayer-ft (7 x OK, offline, ~2 s)
 ├── .gitignore / .gitattributes ← git trzyma tylko kod i notebooki; EOL normalizowane uniwersalnie
 ├── run_full.py             ← FULL RUN Z CLI (vast.ai): python run_full.py <etap> — notebook full jest poglądowy
-├── VAST_RUN.md             ← pełny run na vast.ai w kilku komendach (setup + etapy + destroy)
+├── scripts/mt_full.py      ← MT MADLAD w tle (nohup), wznowienie po crashu (.partial), atomowe domknięcie
+├── scripts/retusz_full.py  ← retusz Mistral-Small w tle, wznowienie per akapit, idempotentny
+├── VAST_RUN.md             ← pełny run na vast.ai w kilku komendach (GUI/terminal, nohup, destroy)
 ├── smoke_flow_cthulhu.ipynb  ← LOCAL E2E: mało danych, lekkie modele, cały flow w ~15-20 min
 ├── full_flow_cthulhu.ipynb   ← FULL POGLĄDOWY: te same etapy co run_full.py + wyjaśnienia
 └── slayer-ft/                ← kod treningowy (v4)

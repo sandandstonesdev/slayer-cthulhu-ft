@@ -7,8 +7,8 @@ Na vast.ai sterujesz tym skryptem — każdy etap to jedna komenda (VAST_RUN.md)
 
     pip install -r requirements.txt          # torch już jest w obrazie pytorch
     python run_full.py corpus                # 1.x: korpus EN + rights log
-    python run_full.py mt                    # 2.1: MADLAD pełny korpus
-    python run_full.py retouch               # 2.2: Mistral-Small 4-bit (idempotentny)
+    python run_full.py mt                    # 2.1: MADLAD pełny korpus (w tle: nohup scripts/mt_full.py)
+    python run_full.py retouch               # 2.2: Mistral-Small 4-bit (w tle: nohup scripts/retusz_full.py)
     python run_full.py pl-split              # 2.3-2.5: sanity + mirror split + FIX[41] + rights
     python run_full.py cpt                   # 3.x: jsonl -> npz -> LoRA r32 --epochs 3
     python run_full.py bench1                # 4.x: held-out PPL + generowanie przed/po + widok
@@ -168,98 +168,27 @@ def stage_corpus(force=False):
 
 # ---------------------------------------------------------------- 2.1 MT
 def stage_mt(force=False):
+    # Logika (z resume po crashu) zyje w scripts/mt_full.py — jedno miejsce prawdy:
+    # 'run_full.py mt' = synchronicznie, 'nohup python scripts/mt_full.py' = w tle.
     banner("2.1 · MT pełne: MADLAD-400-3b-mt (Apache-2.0), pełny korpus")
-    out = RAW / "cthulhu_pl_mt.txt"
-    if out.exists() and not force:
-        print(f"{out} istnieje — pomijam (usuń plik albo --force, by przeliczyć)")
-        return
-    from tqdm.auto import tqdm
-    from transformers import AutoTokenizer, T5ForConditionalGeneration
-
-    MT_BATCH, MAX_NEW = 4, 1024
-    tok = AutoTokenizer.from_pretrained("google/madlad400-3b-mt")
-    model = T5ForConditionalGeneration.from_pretrained(
-        "google/madlad400-3b-mt", dtype=torch.bfloat16).cuda().eval()
-    paras = [p for p in (RAW / "cthulhu_en.txt").read_text(encoding="utf-8").split("\n\n") if p.strip()]
-    print(f"MT pełny przebieg | akapity: {len(paras)}")
-
-    def mt(paras, batch, max_new):
-        res = []
-        for i in tqdm(range(0, len(paras), batch), desc="MADLAD"):
-            b = ["<2pl> " + p for p in paras[i:i + batch]]
-            enc = tok(b, return_tensors="pt", padding=True, truncation=True,
-                      max_length=1024).to("cuda")
-            with torch.no_grad():
-                ids = model.generate(**enc, max_new_tokens=max_new)
-            res += tok.batch_decode(ids, skip_special_tokens=True)
-        return res
-
-    pl = mt(paras, MT_BATCH, MAX_NEW)
-    assert len(pl) == len(paras)
-    out.write_text("\n\n".join(pl), encoding="utf-8")
-    print("zapisano:", out, "| akapity:", len(pl))
-    for i in (0, 1, 2):
-        print(f"\n[{i}] EN: {paras[i][:100]}\n[{i}] PL: {pl[i][:100]}")
-        assert len(pl[i].split()) > 5
-    del model, tok
-    free_vram()
-    print("MADLAD zwolniony z VRAM")
+    cmd = [sys.executable, str(ROOT / "scripts" / "mt_full.py")]
+    if force:
+        cmd.append("--force")
+    r = subprocess.run(cmd, cwd=ROOT)
+    if r.returncode != 0:
+        raise SystemExit("FAIL: scripts/mt_full.py")
 
 
 # ---------------------------------------------------------------- 2.2 retusz
 def stage_retouch(force=False):
+    # Jak wyzej: scripts/retusz_full.py (wznowienie per akapit, idempotentny).
     banner("2.2 · Retusz literacki: Mistral-Small-3.2-24B 4-bit (idempotentny, grounding na EN)")
-    out = RAW / "cthulhu_pl_retusz.txt"
-    if out.exists() and not force:
-        print(f"{out} istnieje — pomijam (usuń albo --force, by przeliczyć)")
-        return
-    os.environ["HF_HUB_DOWNLOAD_TIMEOUT"] = "120"
-    os.environ["HF_HUB_ETAG_TIMEOUT"] = "120"
-    from tqdm.auto import tqdm
-    from transformers import AutoTokenizer, AutoModelForImageTextToText, BitsAndBytesConfig
-
-    MODEL_ID = "unsloth/Mistral-Small-3.2-24B-Instruct-2506"
-    bnb = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4",
-                             bnb_4bit_compute_dtype=torch.bfloat16)
-    rtok = AutoTokenizer.from_pretrained(MODEL_ID)
-    rm = AutoModelForImageTextToText.from_pretrained(
-        MODEL_ID, quantization_config=bnb, device_map="cuda",
-        max_memory={0: "22GiB", "cpu": "24GiB"}).eval()
-
-    SYSTEM = ("Jesteś redaktorem literackim. Otrzymasz fragment oryginału (EN) oraz jego "
-              "polskie tłumaczenie maszynowe. Wygładź tłumaczenie: zachowaj treść, styl i "
-              "archaizującą kadencję oryginału; usuń kalki z angielskiego i błędy odmiany — "
-              "idiomy tłumacz naturalnie, nie dosłownie (np. 'robić sens' -> 'mieć sens', "
-              "'adresować problem' -> 'zająć się problemem'). "
-              "Zwróć szczególną uwagę na błędy MT: fragmenty niezgodne z sensem oryginału, "
-              "ucięte, zdania bez sensu lub treści wymyślone — przywróć im sens oryginału. "
-              "Rytualne inkantacje (jak \"Ph'nglui mglw'nafh Cthulhu R'lyeh wgah'nagl fhtagn\") "
-              "i nazwy własne zostaw DOKŁADNIE po angielsku. "
-              "Odpowiedz TYLKO poprawionym polskim tekstem.")
-
-    paras_en = (RAW / "cthulhu_en.txt").read_text(encoding="utf-8").split("\n\n")
-    paras_pl = (RAW / "cthulhu_pl_mt.txt").read_text(encoding="utf-8").split("\n\n")
-    assert len(paras_en) == len(paras_pl), "desynchronizacja EN/PL — najpierw 'mt'"
-
-    res = []
-    for i in tqdm(range(len(paras_pl)), desc="retusz"):
-        user = ("ORYGINAŁ (EN):\n" + paras_en[i] +
-                "\n\nTŁUMACZENIE MASZYNOWE (PL) do retuszu:\n" + paras_pl[i])
-        msgs = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]
-        enc = rtok.apply_chat_template(msgs, add_generation_prompt=True,
-                                       return_dict=True, return_tensors="pt").to("cuda")
-        with torch.no_grad():
-            gen = rm.generate(**enc, max_new_tokens=1024, do_sample=True,
-                              temperature=0.3, repetition_penalty=1.05,
-                              pad_token_id=rtok.eos_token_id)
-        text = rtok.decode(gen[0][enc["input_ids"].shape[1]:],
-                           skip_special_tokens=True).strip()
-        res.append(text if text else paras_pl[i])
-    out.write_text("\n\n".join(res), encoding="utf-8")
-    print("zapisano:", out, "| akapity:", len(res))
-    del rm, rtok
-    free_vram()
-    print("Mistral-Small zwolniony z VRAM")
+    cmd = [sys.executable, str(ROOT / "scripts" / "retusz_full.py")]
+    if force:
+        cmd.append("--force")
+    r = subprocess.run(cmd, cwd=ROOT)
+    if r.returncode != 0:
+        raise SystemExit("FAIL: scripts/retusz_full.py")
 
 
 # ---------------------------------------------------------------- 2.3-2.5 split PL
