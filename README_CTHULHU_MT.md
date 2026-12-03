@@ -143,10 +143,24 @@ Lokalnie przez notebook (powoli): 0.1–0.3 → 1.x → 2.1 (MT pełne) → 2.2 
 
 ## Licencje i prawa
 
-- EN: „The Call of Cthulhu" — PD (USA: publ. 02/1928; UE: autor zm. 1937, life+70).
-- PL: MT + redakcja MODELOWE (bez człowieka) = brak autora (PL/UE) → PD; rights log
-  w notebookach (`data/cthulhu/rights_log.csv`) z atrybucją modeli (smoke: gsarti/opus-mt-tc-en-pl
-  + EuroLLM-1.7B; full: MADLAD + Mistral-Small — wszystkie Apache-2.0).
+### Atrybucje (wszystkie modele Apache-2.0)
+
+- Baza: `SlayerLab/Slayer1B-1.10` @step-21450 (SHA-verified).
+- MT (smoke): `gsarti/opus-mt-tc-en-pl` — mirror `Helsinki-NLP/opus-mt-tc-big-en-pl`
+  (OPUS-MT, Uniwersytet w Helsinkach; Tiedemann & Thottingal, 2020).
+- MT (full): `google/madlad400-3b-mt` (Google Research; MADLAD-400, Gowda i in., 2023).
+- Redakcja (smoke): `utter-project/EuroLLM-1.7B-Instruct` (EuroLLM — utter-project i partnerzy UE).
+- Redakcja (full): `unsloth/Mistral-Small-3.2-24B-Instruct-2506` — baza Mistral Small 3.2
+  (Mistral AI), build 4-bit unsloth.
+- Brama base9: repo `slayerlabs/benchmarks-fabryka-ai`.
+
+### Prawa do treści
+
+- EN: „The Call of Cthulhu" — H. P. Lovecraft, publ. Weird Tales 02/1928; źródło:
+  en.wikisource.org. PD (USA: publ. przed 1.01.1931; UE: autor zm. 1937, life+70).
+- PL: MT + redakcja MODELOWE (bez człowieka) = brak autora (PL/UE) → PD; atrybucja modeli
+  w rights logu (`data/cthulhu/rights_log.csv`), generowana dynamicznie w smoke 1.4/2.4,
+  full 1.4/2.5 i run_full.py (corpus, pl-split).
 - Polskie tłumaczenia „Zew Cthulhu" (Grzybowska 1983, Płaza 2021) — chronione, nieużywane.
 - Modele publikowane: adapter zawsze; merged opcjonalnie (4,3 GB); akcesoria natywne
   obowiązkowe (tokenizer.json, config.json, load_slayer.py, train_gpt_ref_r23.py).

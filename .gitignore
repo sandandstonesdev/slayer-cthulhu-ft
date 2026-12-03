@@ -1,7 +1,7 @@
-# --- wygenerowane dane i artefakty (tylko root projektu; slayer-ft/bench i
-# --- slayer-ft/data to pliki przykladowe kodu — zostaja w gicie)
+# --- wygenerowane dane i artefakty (outputs na kazdym poziomie; bench tylko root —
+# --- slayer-ft/bench i slayer-ft/data to pliki przykladowe kodu, zostaja w gicie)
 /data/
-/outputs/
+outputs/
 /bench/
 
 # --- python
@@ -13,6 +13,7 @@ __pycache__/
 # --- logi uruchomien (bench.py dopisuje przy kazdym runie; logi nohup z tla)
 slayer-ft/bench/results.jsonl
 *.log
+nohup.out
 
 # --- wagi i binaria odtwarzalne z pipeline'u (adaptery, merged, npz)
 *.pt
@@ -28,7 +29,15 @@ hf_cache/
 .venv/
 venv/
 
-# --- OS / snapshoty
+# --- edytory (lokalne ustawienia/sciezki)
+.vscode/
+.idea/
+
+# --- OS / snapshoty / pliki tymczasowe
 Thumbs.db
 .DS_Store
 *.zip
+*.tar
+*.tar.gz
+*.7z
+*.tmp
