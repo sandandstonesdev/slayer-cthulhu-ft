@@ -81,8 +81,7 @@ def main():
         block = (f"=== PROMPT {i + 1}\n{p}\n\n"
                  f"--- RESPONSE\n{text.strip()}\n\n")
         lines.append(block)
-        print(block.rstrip())
-        print()
+        print(f"[{i + 1}/{len(prompts)}] {len(text)} chars | {p[:48]}")
     if args.out:
         Path(args.out).write_text("".join(lines), encoding="utf-8")
         print("written", args.out)

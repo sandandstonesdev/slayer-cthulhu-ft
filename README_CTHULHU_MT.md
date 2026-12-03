@@ -75,7 +75,8 @@ Smoke odświeżony o wszystkie nasze błędy i doświadczenia — patrz „Lekcj
   object array → bench SFT nie działał); rank/alpha z payloadu.
 - **generate.py / merge_adapter.py**: rank/alpha z payloadu.
 - **generate.py (format dumpu)**: bloki `=== PROMPT` / `--- RESPONSE` rozdzielone pustą linią
-  (czytelność bez narzutu czasowego); komórka 4.3 w obu notebookach robi z tego widok
+  (czytelność bez narzutu czasowego); na konsoli tylko zwięzły postęp `[i/N] chars | prompt`
+  (pełny tekst w pliku dumpu); komórka 4.3 w obu notebookach robi z dumpa widok
   baza|CPT obok-obok ze zwijaniem powtórzeń w `[x N]`.
 - **tests/test_conventions.py**: fix `test_sft_padding` — ragged `np.array(..., dtype=int64)`
   pada od numpy 1.24; teraz budowany jako object array (jak realny format SFT z data_io).
@@ -94,7 +95,11 @@ Smoke odświeżony o wszystkie nasze błędy i doświadczenia — patrz „Lekcj
 - Kalki jezykowe MT EN->PL (glowny grzech tlumaczenia maszynowego) → w prompcie redakcji
   JAWNE przyklady kalek („robić sens" → „mieć sens" itd.) + kontrola wzorcowa w smoke 2.2.
 - Smoke na MADLAD+Ministral-8B trwal za dlugo jak na test ogniw → smoke biegnie na lekkich
-  odpowiednikach (Marian gsarti ~77M + EuroLLM-1.7B); full bez zmian (MADLAD + Mistral-Small).
+  odpowiednikach (Marian NMT gsarti ~77M + EuroLLM-1.7B); full bez zmian (MADLAD + Mistral-Small).
+- Tokenizer EuroLLM (LlamaTokenizerFast) wymaga `protobuf` przy konwersji slow->fast
+  (ImportError bez niego) → dodany do requirements.txt / environment.yml / pip-linii 0.1.
+- Prompty testowe 4.2 (oba flow) zakotwiczone mocniej w domenie książki (dłuższe otwarcia
+  tematyczne) — baza generuje mniej bezsensownych dygresji, porównanie baza|CPT czytelniejsze.
 - Smieciowe petle powtorzen w dumpach generowania → generate.py pisze bloki z odstępami,
   a notebook 4.3 (oba flow) sklada powtorzenia w `[x N]` i daje widok baza|CPT obok-obok.
 - r16 vs r32 size-mismatch → r32 wszędzie + rank w payloadzie (v4).
@@ -113,7 +118,7 @@ Gdy prosisz o poprawkę, cytuj nazwy z tego pliku — jednoznacznie:
 Checklist uruchomienia (smoke, Windows, env cthulhu):
 1. Rozpakuj paczkę; otwórz folder w VSCodium; wybierz kernel `cthulhu`.
 2. `smoke 0.1` → `0.2` (check v4 — wszystko True z paczki).
-3. `1.1`–`1.4` (korpus EN) → `2.1`–`2.4` (MT Marian gsarti + redakcja EuroLLM-1.7B) → `3.x` (CPT) →
+3. `1.1`–`1.4` (korpus EN) → `2.1`–`2.4` (MT Marian NMT gsarti + redakcja EuroLLM-1.7B) → `3.x` (CPT) →
    `4.x` (bench) → `5.x`–`6.1` (Q&A) → `7.1` (SFT) → `8.1`–`8.3` (eval + interaktywne promptowanie).
 4. Komórki `!cd slayer-ft && ...` z kontynuacją `\` to poprawny IPython — checker składni
    może je fałszywie flagować; jeśli padły na Windowsie, zamień na `cd` bez `!` w cmd.

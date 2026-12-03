@@ -9,6 +9,7 @@
 transformers==4.57.1
 tokenizers>=0.21,<0.23
 sentencepiece
+protobuf                # tokenizer EuroLLM (LlamaTokenizerFast: konwersja slow->fast)
 accelerate>=1.16
 numpy<2
 huggingface_hub>=0.26
