@@ -26,6 +26,7 @@ LICZBY w kartach z przecinkiem dziesiętnym. Etapy mt/retouch/corpus są idempot
 """
 import argparse
 import csv
+from datetime import date
 import gc
 import json
 import os
@@ -157,7 +158,7 @@ def stage_corpus(force=False):
              "zrodlo": "en.wikisource.org, Weird Tales vol. 11 no. 2 (luty 1928)",
              "autor": "H. P. Lovecraft",
              "licencja": "PD (publ. przed 1.01.1931 USA; autor zm. 1937, life+70 UE)",
-             "pobrano": "2026-12-02",
+             "pobrano": date.today().isoformat(),
              "url": "https://en.wikisource.org/wiki/Weird_Tales/Volume_11/Issue_2/The_Call_of_Cthulhu"}]
     with open(D / "rights_log.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
@@ -227,7 +228,7 @@ def stage_pl_split():
               "zrodlo": zrodlo,
               "autor": "brak (MT i retusz modelowy bez wkładu człowieka — PL/UE)",
               "licencja": "PD (tekst bazowy PD; bez autora)",
-              "pobrano": "2026-12-02",
+              "pobrano": date.today().isoformat(),
               "url": "https://huggingface.co/google/madlad400-3b-mt"}
     with open(D / "rights_log.csv", "a", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(row_pl.keys()))
