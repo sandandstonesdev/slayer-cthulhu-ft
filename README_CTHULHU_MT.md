@@ -13,8 +13,10 @@ slayer-cthulhu-mt-projekt/
 ├── requirements.txt          ← to samo po stronie pip (+ full_flow: bnb, datasets, gitpython)
 ├── run_tests.cmd             ← 2x klik = testy konwencji slayer-ft (7 x OK, offline, ~2 s)
 ├── .gitignore / .gitattributes ← git trzyma tylko kod i notebooki; EOL normalizowane uniwersalnie
+├── run_full.py             ← FULL RUN Z CLI (vast.ai): python run_full.py <etap> — notebook full jest poglądowy
+├── VAST_RUN.md             ← pełny run na vast.ai w kilku komendach (setup + etapy + destroy)
 ├── smoke_flow_cthulhu.ipynb  ← LOCAL E2E: mało danych, lekkie modele, cały flow w ~15-20 min
-├── full_flow_cthulhu.ipynb   ← FULL: ustalone modele, repo benchmarków, brama base9, publikacja HF
+├── full_flow_cthulhu.ipynb   ← FULL POGLĄDOWY: te same etapy co run_full.py + wyjaśnienia
 └── slayer-ft/                ← kod treningowy (v4)
     ├── slayer_common.py      ← loader bazy (SHA-verified), tokenizer
     ├── data_io.py            ← JEDYNE miejsce wiedzące o formacie npz (CPT stream / SFT ragged)
@@ -125,7 +127,15 @@ Checklist uruchomienia (smoke, Windows, env cthulhu):
 5. Testy offline: `run_tests.cmd` z roota (2x klik) albo `cd slayer-ft && python tests\test_conventions.py` (7 × OK).
    Git: na razie TYLKO LOKALNIE (bez remota) — komendy w `SETUP_WORKSPACE.md`.
 
-Kolejność pełnego runu (full_flow): 0.1–0.3 → 1.x → 2.1 (MT pełne) → 2.2 (retusz, idempotentny)
+Kolejność pełnego runu: na vast.ai steruje **`run_full.py`** (komendy i praktyki: `VAST_RUN.md`);
+notebook `full_flow_cthulhu.ipynb` jest poglądowy — czytasz go, by rozumieć etapy:
+
+    python run_full.py corpus -> mt -> retouch -> pl-split -> cpt -> bench1
+    # ręcznie: FACTS 50-150 par (notebook 5.1) -> data/cthulhu/sft_facts.jsonl
+    python run_full.py qa --facts data/cthulhu/sft_facts.jsonl -> sft
+    python run_full.py eval --burn-test -> merge -> publish --push
+
+Lokalnie przez notebook (powoli): 0.1–0.3 → 1.x → 2.1 (MT pełne) → 2.2 (retusz, idempotentny)
 → 2.3–2.5 → 3.2 (`--epochs 3`) → 4.x → 5.1 (popraw FACTS + ≥50 par!) → 7.1 (`--epochs 2`)
 → 8.1 (test RAZ) → 9.1–9.3 (merge + neutral + brama base9) → 10.x (HF).
 

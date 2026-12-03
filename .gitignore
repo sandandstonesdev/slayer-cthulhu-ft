@@ -10,6 +10,9 @@ __pycache__/
 *.pyo
 .ipynb_checkpoints/
 
+# --- logi uruchomien (bench.py dopisuje przy kazdym runie)
+slayer-ft/bench/results.jsonl
+
 # --- wagi i binaria odtwarzalne z pipeline'u (adaptery, merged, npz)
 *.pt
 *.npz
