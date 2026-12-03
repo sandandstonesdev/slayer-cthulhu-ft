@@ -1,0 +1,7 @@
+Request: Napisz dwie linijki o księżycu.
+Poem:
+
+Request: Streść w jednym zdaniu czym jest fine-tuning.
+Answer:
+
+Napisz trzy zdania o polskiej koszykówce.

@@ -1,0 +1,23 @@
+# Cthulhu-MT — zaleznosci pipeline'u (env "cthulhu", python 3.11)
+# Stan z dzialajacego envu: transformers 4.57.1, numpy 1.26.4, tokenizers 0.22.2.
+#
+# torch instaluj OSOBNO (wheel z CUDA zaleznie od platformy):
+#   Windows (CUDA 13):  pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cu130
+#   vast.ai:            obraz pytorch ma torch preinstalowany — nie instaluj ponownie
+
+# --- notebooki smoke + full (wspolne)
+transformers==4.57.1
+tokenizers>=0.21,<0.23
+sentencepiece
+accelerate>=1.16
+numpy<2
+huggingface_hub>=0.26
+safetensors
+tqdm
+requests
+ipykernel
+
+# --- tylko full_flow (smoke ich nie potrzebuje)
+bitsandbytes>=0.50     # 4-bit retusz Mistral-Small (full 2.2)
+datasets>=3            # publikacja datasetow na HF (full 10.x)
+gitpython              # zgodnosc z pip-line w full 0.1

@@ -1,0 +1,2 @@
+{"task": "cpt", "val": "../data/cthulhu/heldout_en/cpt_val.npz", "ckpt": "../outputs/cthulhu_cpt/last.pt", "name": "cthulhu_cpt_en_smoke", "base_ce": 3.3905122876167297, "run_ce": 3.39103901386261, "base_ppl": 29.6811536637658, "run_ppl": 29.696791624509135, "delta_ce": 0.000526726245880127}
+{"task": "cpt", "val": "../data/cthulhu/heldout_pl/cpt_val.npz", "ckpt": "../outputs/cthulhu_cpt/last.pt", "name": "cthulhu_cpt_pl_smoke", "base_ce": NaN, "run_ce": NaN, "base_ppl": NaN, "run_ppl": NaN, "delta_ce": NaN}

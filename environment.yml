@@ -1,0 +1,33 @@
+# Odtworzenie env "cthulhu" na dowolnej maszynie (Windows lokalnie / vast.ai):
+#   conda env create -f environment.yml
+#   conda activate cthulhu
+#   python -m ipykernel install --user --name cthulhu --display-name "cthulhu"
+#
+# Stan z dzialajacej maszyny: python 3.11, torch 2.14.1+cu130, transformers 4.57.1.
+# Uwaga vast.ai: obrazy "pytorch" maja torch preinstalowany — tam pomin torch
+# (zakomentuj linie --extra-index-url i torch ponizej).
+name: cthulhu
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      # --- torch z wheel CUDA 13.0 (Windows + Linux; na vast patrz komentarz wyzej)
+      - --extra-index-url https://download.pytorch.org/whl/cu130
+      - torch==2.14.1
+      # --- pipeline (jak requirements.txt)
+      - transformers==4.57.1
+      - tokenizers>=0.21,<0.23
+      - sentencepiece
+      - accelerate>=1.16
+      - numpy<2
+      - huggingface_hub>=0.26
+      - safetensors
+      - tqdm
+      - requests
+      - ipykernel
+      # --- tylko full_flow
+      - bitsandbytes>=0.50
+      - datasets>=3
+      - gitpython

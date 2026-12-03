@@ -1,0 +1,30 @@
+# --- wygenerowane dane i artefakty (tylko root projektu; slayer-ft/bench i
+# --- slayer-ft/data to pliki przykladowe kodu — zostaja w gicie)
+/data/
+/outputs/
+/bench/
+
+# --- python
+__pycache__/
+*.pyc
+*.pyo
+.ipynb_checkpoints/
+
+# --- wagi i binaria odtwarzalne z pipeline'u (adaptery, merged, npz)
+*.pt
+*.npz
+*.safetensors
+*.bin
+*.gguf
+*.onnx
+
+# --- cache / srodowiska
+.cache/
+hf_cache/
+.venv/
+venv/
+
+# --- OS / snapshoty
+Thumbs.db
+.DS_Store
+*.zip

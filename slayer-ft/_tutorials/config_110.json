@@ -1,0 +1,28 @@
+{
+  "attn_bias": 0,
+  "block": 4096,
+  "ckpt_sha256": "f6b585097ee8c8f736261bc40df1a133a1a016db69fc92a9918f7278a0f96cb2",
+  "data_seed": 20261128,
+  "ffn": "swiglu",
+  "ffn_mult": 2.667,
+  "logit_cap": 0.0,
+  "n_embd": 2048,
+  "n_head": 16,
+  "n_layer": 20,
+  "n_params": 1073912851,
+  "norm": "rmsnorm",
+  "norm_eps": 1e-06,
+  "pos": "rope",
+  "qk_norm": true,
+  "rope_theta": 500000.0,
+  "step": 11920,
+  "tied_weights": {
+    "tok.weight": "head.weight"
+  },
+  "tokenizer_sha256": "0640d3bd3674d7a6e59c540d945a2ad275a12e1bcaeb6007c37a90751f9815dd",
+  "trainer": "train_gpt_ref_r23.py",
+  "trainer_sha256": "db36c150e95c184e82b5f84c3ee783fd5fd2c62e960a438177f543dc3eba1d0b",
+  "value_residual": true,
+  "vocab": 32768,
+  "z_loss": 0.0
+}

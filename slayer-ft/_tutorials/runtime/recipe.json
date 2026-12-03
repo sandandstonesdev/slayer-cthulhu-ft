@@ -1,0 +1,40 @@
+{
+  "base": {
+    "model_repo": "SlayerLab/Slayer1B-1.09",
+    "model_revision": "2507f7129527025c559b7ec5835f2b96aa3a51c7",
+    "archive_repo": "SlayerLab/Slayer1B-1.09-checkpoints",
+    "archive_revision": "33d2faef5ee09de7baa2feb65131e8e9e2c0c008",
+    "checkpoint": "wagi_45000.pt",
+    "trainer_revision": "58d8f359c1fdd887f1b7344ec52c5511c111f790",
+    "tokenizer_revision": "5f854a0cc7160594d54d1788d37a44e8ebabe16c"
+  },
+  "lora": {
+    "rank": 32,
+    "alpha": 32,
+    "dropout": 0.0,
+    "targets": [
+      "qkv",
+      "proj",
+      "mlp.gate",
+      "mlp.up",
+      "mlp.down"
+    ]
+  },
+  "training": {
+    "seed": 20261117,
+    "context": 1024,
+    "micro_batch": 16,
+    "grad_accum": 1,
+    "epochs": 1,
+    "learning_rate": 0.0001,
+    "min_lr_ratio": 0.1,
+    "warmup_fraction": 0.05,
+    "weight_decay": 0.01,
+    "grad_clip": 1.0,
+    "eval_every": 200,
+    "save_every": 20,
+    "validation_tokens": 65536,
+    "activation_checkpointing": false,
+    "loss_chunk": 256
+  }
+}

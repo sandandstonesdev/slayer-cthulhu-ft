@@ -1,0 +1,43 @@
+# Uniwersalne atrybuty: normalizacja koncow linii + pliki binarne
+# (dziala lokalnie na Windows i na vast.ai/Linux bez konfiguracji per-masyna)
+* text=auto
+
+# --- tekst zawsze z LF (standard repo)
+*.py    text eol=lf
+*.md    text eol=lf
+*.yml   text eol=lf
+*.yaml  text eol=lf
+*.json  text eol=lf
+*.ipynb text eol=lf
+*.txt   text eol=lf
+*.csv   text eol=lf
+*.cfg   text eol=lf
+*.toml  text eol=lf
+*.sh    text eol=lf
+.gitignore    text eol=lf
+.gitattributes text eol=lf
+
+# --- skrypty Windows zawsze z CRLF
+*.cmd   text eol=crlf
+*.bat   text eol=crlf
+*.ps1   text eol=crlf
+
+# --- binaria (bez diff/merge, bez normalizacji)
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.ico  binary
+*.pdf  binary
+*.zip  binary
+*.tar  binary
+*.gz   binary
+*.7z   binary
+*.npz  binary
+*.pt   binary
+*.bin  binary
+*.safetensors binary
+*.onnx binary
+*.gguf binary
+*.ggml binary
+*.spm  binary

@@ -1,0 +1,7 @@
+torch>=2.4
+huggingface_hub>=0.26
+tokenizers>=0.20
+pydantic>=2
+numpy
+tqdm
+jupyterlab
