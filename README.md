@@ -1,4 +1,4 @@
-# Cthulhu-MT · Slayer1B fine-tuning: EN (PD) → MT → redakcja → CPT → SFT → benchmarki → HF
+# Cthulhu-FT · Slayer1B fine-tuning: EN (PD) → MT → redakcja → CPT → SFT → benchmarki → HF
 
 Projekt „slayer-cthulhu-ft": pełny pipeline fine-tuningu **Slayer1B-1.10 @step-21450**
 na „The Call of Cthulhu" (EN, PD) z maszynowym tłumaczeniem i redakcją na PL.
@@ -6,7 +6,7 @@ na „The Call of Cthulhu" (EN, PD) z maszynowym tłumaczeniem i redakcją na PL
 ## Struktura projektu
 
 ```
-slayer-cthulhu-mt-projekt/
+slayer-cthulhu-ft/
 ├── README.md                ← ten plik (start here)
 ├── LICENSE                  ← kod projektu na MIT
 ├── SETUP_WORKSPACE.md       ← env, kernel, git lokalny, snapshoty (raz na maszynie)

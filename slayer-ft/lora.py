@@ -6,7 +6,7 @@ Conventions (official tutorials):
 - Adapter weights are kept in fp32 even when the base weights are bf16.
 - Base weights are frozen and preserved bit-exact (merge is a separate step).
 
-Project convention (Cthulhu-MT): rank 32 / alpha 32 EVERYWHERE (CPT, SFT,
+Project convention (Cthulhu-FT): rank 32 / alpha 32 EVERYWHERE (CPT, SFT,
 bench, generate, merge). Scripts read rank/alpha from the adapter payload
 when available; the default here is still 32/32.
 """

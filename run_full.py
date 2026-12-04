@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""run_full.py — pełny run Cthulhu-MT z CLI (vast.ai / lokalnie z CUDA).
+"""run_full.py — pełny run Cthulhu-FT z CLI (vast.ai / lokalnie z CUDA).
 
 Notebook notebooks/full_flow_cthulhu.ipynb jest POGLĄDOWY (te same etapy
 i wyjaśnienia); na vast.ai sterujesz tym skryptem — komendy w VAST_RUN.md.
@@ -588,20 +588,20 @@ def stage_publish(push=False, ns=NS_DEFAULT):
         "train": Dataset.from_list(rows(D / "cpt_train.jsonl")),
         "val": Dataset.from_list(rows(D / "cpt_val_en.jsonl")),
     })
-    cpt_ds.push_to_hub(f"{ns}/cthulhu-mt-cpt", private=True,
+    cpt_ds.push_to_hub(f"{ns}/cthulhu-ft-cpt", private=True,
                        dataset_info={"description": "The Call of Cthulhu (PD) + MT/retusz PL — korpus CPT",
                                      "license": "other"})
-    print("dataset CPT:", api.repo_url(f"{ns}/cthulhu-mt-cpt"))
+    print("dataset CPT:", api.repo_url(f"{ns}/cthulhu-ft-cpt"))
 
     sft_ds = DatasetDict({
         "train": Dataset.from_list(rows(D / "sft_train.jsonl")),
         "val": Dataset.from_list(rows(D / "sft_val.jsonl")),
         "test": Dataset.from_list(rows(D / "sft_test.jsonl")),
     })
-    sft_ds.push_to_hub(f"{ns}/cthulhu-mt-sft", private=True,
+    sft_ds.push_to_hub(f"{ns}/cthulhu-ft-sft", private=True,
                        dataset_info={"description": "Q&A o mitologii Cthulhu (fakty z korpusu PD, odpowiedzi własne)",
                                      "license": "other"})
-    print("dataset SFT:", api.repo_url(f"{ns}/cthulhu-mt-sft"))
+    print("dataset SFT:", api.repo_url(f"{ns}/cthulhu-ft-sft"))
 
     folder = _download_folder(BASES["1.10"])
 
@@ -626,8 +626,8 @@ LoRA r32/alpha32 CPT na 'The Call of Cthulhu' (EN, PD) + MT/retusz PL.
 Baza: SlayerLab/Slayer1B-1.10 @step-21450 (SHA-verified). Adapter: adapter_last.pt
 (wczytaj przez load_slayer.py + inject r32/alpha32; patrz README projektu).
 """
-    push_adapter(OUT / "cthulhu_cpt" / "last.pt", f"{ns}/cthulhu-mt-cpt",
-                 base_card.format(name="Cthulhu-MT CPT (LoRA r32)"))
+    push_adapter(OUT / "cthulhu_cpt" / "last.pt", f"{ns}/cthulhu-ft-cpt",
+                 base_card.format(name="Cthulhu-FT CPT (LoRA r32)"))
 
     try:
         res = json.load(open(BENCH / "qa_test_results.json"))
@@ -639,16 +639,16 @@ language: [pl, en]
 base_model: SlayerLab/Slayer1B-1.10
 tags: [lora, sft, cthulhu, lovecraft, instruction-finetuning]
 license: apache-2.0
-datasets: [{ns}/cthulhu-mt-sft]
+datasets: [{ns}/cthulhu-ft-sft]
 ---
-# Cthulhu-MT SFT (LoRA r32)
+# Cthulhu-FT SFT (LoRA r32)
 CPT -> SFT pipeline na Slayer1B-1.10. Trafność na sft_test: {acc_s} (95% CI patrz bench).
 Adapter: adapter_last.pt (r32/alpha32, init z adaptera CPT). Kontekst: template
 'Pytanie o Mitologię Cthulhu: ...\\nOdpowiedź:'.
 """
-    push_adapter(OUT / "cthulhu_sft" / "last.pt", f"{ns}/cthulhu-mt-sft", sft_card)
+    push_adapter(OUT / "cthulhu_sft" / "last.pt", f"{ns}/cthulhu-ft-sft", sft_card)
     api.upload_file(path_or_fileobj=str(D / "rights_log.csv"),
-                    path_in_repo="rights_log.csv", repo_id=f"{ns}/cthulhu-mt-sft")
+                    path_in_repo="rights_log.csv", repo_id=f"{ns}/cthulhu-ft-sft")
     print("KONIEC | merged (opcjonalny, 4,3 GB): outputs/cthulhu_merged.pt")
 
 

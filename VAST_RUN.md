@@ -1,4 +1,4 @@
-# VAST_RUN — pełny run Cthulhu-MT na vast.ai w kilku komendach
+# VAST_RUN — pełny run Cthulhu-FT na vast.ai w kilku komendach
 
 Notebook `notebooks/full_flow_cthulhu.ipynb` jest **poglądowy** (te same etapy i wyjaśnienia).
 Na vast.ai steruje skrypt `run_full.py` — notebooka nie odpalasz na instancji.
@@ -12,7 +12,7 @@ RTX 4090 24 GB, disk ≥ 80 GB, obraz `pytorch/pytorch:2.x-cuda12.x-cudnn9-runti
 
 ```bash
 cd /workspace            # wgraj archiwum projektu drag&drop do JupyterLab i rozpakuj
-cd slayer-cthulhu-mt-projekt
+cd slayer-cthulhu-ft
 pip install -q -r requirements.txt        # bez torcha (jest w obrazie)
 export HF_HOME=/root/hf-cache             # cache poza dyskiem obrazu
 ./run_tests.sh               # 7 x OK zanim odpalisz GPU (Linux; Windows: run_tests.cmd)

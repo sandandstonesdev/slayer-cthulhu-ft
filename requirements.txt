@@ -1,4 +1,4 @@
-# Cthulhu-MT — zaleznosci pipeline'u (env "cthulhu", python 3.11)
+# Cthulhu-FT — zaleznosci pipeline'u (env "cthulhu", python 3.11)
 # Stan z dzialajacego envu: transformers 4.57.1, numpy 1.26.4, tokenizers 0.22.2.
 #
 # torch instaluj OSOBNO (wheel z CUDA zaleznie od platformy):

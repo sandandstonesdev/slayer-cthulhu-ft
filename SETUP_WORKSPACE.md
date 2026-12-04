@@ -17,7 +17,7 @@ Bez condy: `pip install -r requirements.txt` (+ torch osobno — komentarz na go
 ```cmd
 git init
 git add -A
-git commit -m "cthulhu-mt v4: smoke+full, slayer-ft v4"
+git commit -m "cthulhu-ft v4: smoke+full, slayer-ft v4"
 ```
 `.gitignore` trzyma poza gitem `data/`, `outputs/`, `bench/` i wagi — repo ma tylko
 kod i notebooky. Kady fix = commit (mozna wracac). Nie dodajemy `remote` na razie.
