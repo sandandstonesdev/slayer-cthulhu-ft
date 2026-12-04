@@ -12,7 +12,7 @@ RTX 4090 24 GB, disk ≥ 80 GB, obraz `pytorch/pytorch:2.x-cuda12.x-cudnn9-runti
 
 ```bash
 cd /workspace            # wgraj archiwum projektu drag&drop do JupyterLab i rozpakuj
-cd slayer-cthulhu-mt-projekt-v4
+cd slayer-cthulhu-mt-projekt
 pip install -q -r requirements.txt        # bez torcha (jest w obrazie)
 export HF_HOME=/root/hf-cache             # cache poza dyskiem obrazu
 ./run_tests.sh               # 7 x OK zanim odpalisz GPU (Linux; Windows: run_tests.cmd)
