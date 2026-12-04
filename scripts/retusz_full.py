@@ -1,20 +1,12 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""retusz_full.py — retusz Mistral-Small-3.2-24B (4-bit) w tle, wznawialny per akapit.
+"""retusz_full.py — retusz Mistral-Small-3.2-24B (4-bit) w tle, wznawialny.
 
-Na vast, PO zakonczeniu 'mt_full.py' (dane: data/raw/cthulhu_pl_mt.txt):
+    nohup python scripts/retusz_full.py > retusz.log 2>&1 &   # ~1-2 h, PO mt_full
 
-    nohup python scripts/retusz_full.py > retusz.log 2>&1 &    # ~1-2 h na 4090
-    tail -f retusz.log                                          # Ctrl+C nie zabija
-
-Wznowienie: po kazdym akapicie dopisuje data/raw/cthulhu_pl_retusz.txt.partial
-(JSONL {"i": idx, "text": ...}); restart wznawia od pierwszego brakujacego akapitu.
-Finalizacja ATOMOWA (tmp + rename) do cthulhu_pl_retusz.txt. Idempotentny
-(istniejacy wynik = skip; --force = od nowa). Puste odpowiedzi modelu = fallback
-na surowe MT (nie tracimy akapitu).
-
-Ta sama logika co full_flow 2.2 / run_full.py retouch (grounding na EN,
-anty-kalkowo) — run_full.py retouch odpala ten skrypt synchronicznie.
+Wznowienie per akapit (.partial JSONL); pusta odpowiedź modelu = fallback na
+surowe MT. Domknięcie atomowe do cthulhu_pl_retusz.txt. Idempotentny (--force).
+run_full.py retouch odpala ten skrypt synchronicznie.
 """
 import argparse
 import json

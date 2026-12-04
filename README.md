@@ -87,51 +87,34 @@ Smoke odświeżony o wszystkie nasze błędy i doświadczenia — patrz „Lekcj
 
 ## slayer-ft v4 — changelog
 
-- **data_io.py (nowe)**: ładowanie npz w jednym miejscu; testowalne offline.
-- **lora.py**: przepisane na czytelny kod (typy, docstringi, `is_target`); ta sama matematyka
-  (B=0 init, fp32 adaptery, scaling=alpha/rank).
-- **train.py**: payload adaptera zawiera `lora_rank`/`lora_alpha`/`lora_targets`;
-  `load_data` deleguje do data_io (FIX2 z v3 zachowany).
-- **bench.py**: **bugfix** — SFT npz ładowany przez data_io (poprzednio `.astype` padał na
-  object array → bench SFT nie działał); rank/alpha z payloadu.
-- **generate.py / merge_adapter.py**: rank/alpha z payloadu.
-- **generate.py (format dumpu)**: bloki `=== PROMPT` / `--- RESPONSE` rozdzielone pustą linią
-  (czytelność bez narzutu czasowego); na konsoli tylko zwięzły postęp `[i/N] chars | prompt`
-  (pełny tekst w pliku dumpu); komórka 4.3 w obu notebookach robi z dumpa widok
-  baza|CPT obok-obok ze zwijaniem powtórzeń w `[x N]`.
-- **tests/test_conventions.py**: fix `test_sft_padding` — ragged `np.array(..., dtype=int64)`
-  pada od numpy 1.24; teraz budowany jako object array (jak realny format SFT z data_io).
-  7 testów przechodzi i na numpy 1.26 (env cthulhu), i na 2.x.
-- **tests/test_conventions.py**: +3 testy offline (matematyka LoRA + merge, inject/adapter_state,
-  roundtrip data_io). Łącznie 7 testów, wszystkie CPU, bez wag: `python tests/test_conventions.py`.
+- **data_io.py (nowe)**: jedno miejsce wiedzy o formacie npz; testowalne offline.
+- **lora.py**: czytelny kod (typy, `is_target`), ta sama matematyka (B=0, fp32 adaptery).
+- **train.py**: payload adaptera niesie `lora_rank`/`lora_alpha`/`lora_targets`.
+- **bench.py/generate.py/merge_adapter.py**: czytają rank z payloadu; bench SFT przez data_io
+  (bugfix object array); generate pisze czytelny dump + zwięzły log, a widok baza|CPT
+  (z kwitowaniem powtórzeń) robi komórka 4.3 w obu notebookach.
+- **tests**: 7 testów offline (CPU, bez wag), przechodzą na numpy 1.26 i 2.x
+  (fix ragged `np.array` od 1.24).
 
-## Lekcje wplutone w notebooki (wcześniejsze błędy)
+## Lekcje (nasze wcześniejsze błędy)
 
-- `--epochs 0.02` z mb8/ga4 = 0 kroków (pusty smoke) → smoke ma mb2/ga1 + `--epochs 0.5`.
-- `np.stack` w SFT padał na różnych długościach → object array (v3/v4).
-- `np.load` bez `allow_pickle` padał na SFT npz → data_io.
+- `--epochs 0.02` z mb8/ga4 = 0 kroków (pusty smoke) → smoke: mb2/ga1 + `--epochs 0.5`.
+- SFT: `np.stack` padał na różnych długościach, `np.load` bez `allow_pickle` → object array + data_io (v3/v4).
 - Podwójne `from_numpy` w CPT (TypeError) → naprawione w train.py (v3).
-- Halucynacja MADLAD [41] („Przewodnik po Życiu" Kieślowskiego) → idempotentny FIX w 2.4 (full).
-- Retusz 24B lokalnie ~446 s/akapit (~13 h) → w full: komórka idempotentna, na vast ~1-2 h.
-- Kalki jezykowe MT EN->PL (glowny grzech tlumaczenia maszynowego) → w prompcie redakcji
-  JAWNE przyklady kalek („robić sens" → „mieć sens" itd.) + kontrola wzorcowa w smoke 2.2.
-- Smoke na MADLAD+Ministral-8B trwal za dlugo jak na test ogniw → smoke biegnie na lekkich
-  odpowiednikach (Marian NMT gsarti ~77M + EuroLLM-1.7B); full bez zmian (MADLAD + Mistral-Small).
-- Tokenizer EuroLLM (LlamaTokenizerFast) wymaga `protobuf` przy konwersji slow->fast
-  (ImportError bez niego) → dodany do requirements.txt / environment.yml / pip-linii 0.1.
-- Prompty testowe 4.2 (oba flow) zakotwiczone mocniej w domenie książki (dłuższe otwarcia
-  tematyczne) — baza generuje mniej bezsensownych dygresji, porównanie baza|CPT czytelniejsze.
-- Smieciowe petle powtorzen w dumpach generowania → generate.py pisze bloki z odstępami,
-  a notebook 4.3 (oba flow) sklada powtorzenia w `[x N]` i daje widok baza|CPT obok-obok.
-- r16 vs r32 size-mismatch → r32 wszędzie + rank w payloadzie (v4).
+- Halucynacja MADLAD [41] („Przewodnik po Życiu" Kieślowskiego) → idempotentny FIX w full 2.4.
+- Retusz 24B lokalnie ~446 s/akapit → full: komórka idempotentna, na vast ~1-2 h.
+- Kalki MT EN->PL → jawne przykłady w prompcie redakcji + kontrola wzorcowa (smoke 2.2).
+- Smoke na MADLAD+Ministral-8B trwał za długo → lekkie odpowiedniki (Marian NMT + EuroLLM-1.7B).
+- Tokenizer EuroLLM wymaga `protobuf` (LlamaTokenizerFast) → w requirements/environment.
+- Krótkie prompty 4.2 baza ignorowała (dygresje) → dłuższe otwarcia zakotwiczone w domenie;
+  pętle powtórzeń w dumpach → generate.py pisze czytelnie, 4.3 kwituje powtórzenia `[x N]`.
+- r16 vs r32 mismatch → r32 wszędzie + rank w payloadzie (v4).
 
-## Jak promptować o poprawki w VS Codium (ta sesja = ten README)
+## Jak zgłaszać poprawki (VS Codium, kernel `cthulhu`)
 
-Pracuj z folderem projektu otwartym w VS Codium, kernel Jupyter **cthulhu**.
-Gdy prosisz o poprawkę, cytuj nazwy z tego pliku — jednoznacznie:
+Cytuj nazwy jednoznacznie — numer z tego README wystarczy:
 
-- **komórki**: `smoke 2.3` = notebook `notebooks/smoke_flow_cthulhu.ipynb`, komórka `# 2.3 · ...`
-  (numer w komentarzu pierwszej linii komórki; w VSCodium Ctrl+F po „# 2.3");
+- **komórki**: `smoke 2.3` = `notebooks/smoke_flow_cthulhu.ipynb`, komórka `# 2.3 · ...`;
 - **skrypty**: `slayer-ft/data_io.py`, `slayer-ft/train.py` itd.;
 - **konwencje**: cytuj numer (np. „K4") z sekcji „Konwencje" powyżej;
 - **wyniki**: podawaj ostatnie linie outputu komórki dosłownie (traceback od góry do „the above").

@@ -2,28 +2,15 @@
 # -*- coding: utf-8 -*-
 """run_full.py — pełny run Cthulhu-MT z CLI (vast.ai / lokalnie z CUDA).
 
-Notebook notebooks/full_flow_cthulhu.ipynb jest POGLĄDOWY: te same etapy, wyjaśnienia i liczby.
-Na vast.ai sterujesz tym skryptem — każdy etap to jedna komenda (VAST_RUN.md).
+Notebook notebooks/full_flow_cthulhu.ipynb jest POGLĄDOWY (te same etapy
+i wyjaśnienia); na vast.ai sterujesz tym skryptem — komendy w VAST_RUN.md.
 
-    pip install -r requirements.txt          # torch już jest w obrazie pytorch
-    python run_full.py corpus                # 1.x: korpus EN + rights log
-    python run_full.py mt                    # 2.1: MADLAD pełny korpus (w tle: nohup scripts/mt_full.py)
-    python run_full.py retouch               # 2.2: Mistral-Small 4-bit (w tle: nohup scripts/retusz_full.py)
-    python run_full.py pl-split              # 2.3-2.5: sanity + mirror split + FIX[41] + rights
-    python run_full.py cpt                   # 3.x: jsonl -> npz -> LoRA r32 --epochs 3
-    python run_full.py bench1                # 4.x: held-out PPL + generowanie przed/po + widok
-    # 5.x: przygotuj FACTS 50-150 par (pełny opis: notebook 5.1) — wymaga człowieka
-    python run_full.py qa --facts data/cthulhu/sft_facts.jsonl
-    python run_full.py sft                   # 7.1: init z adaptera CPT, --epochs 2
-    python run_full.py eval --burn-test       # 8.x: sft_test PALONY RAZ (+ flaga bezpieczeństwa)
-    python run_full.py merge                  # 9.1-9.2: merge + brama neutral-PL (<5%)
-    python run_full.py base9                  # 9.3: brama benchmarkow Slayera (CodeSOTA, vast)
-    python run_full.py publish --push         # 10.x: datasety + adaptery na HF
-    python run_full.py all                    # corpus..bench1 + instrukcje dalej
+    python run_full.py corpus|mt|retouch|pl-split|cpt|bench1|qa|sft|eval|merge|base9|publish|all
 
-Konwencje jak w notebooku: LoRA r32/alpha32, SEED 21450, sft_test zamknięty,
-LICZBY w kartach z przecinkiem dziesiętnym. Etapy mt/retouch/corpus są idempotentne
-(pomijają, gdy wynik istnieje; --force przelicza od nowa).
+Czerwone linie: qa wymaga --facts (50-150 par, notebook 5.1); eval wymaga
+--burn-test (sft_test palisz RAZ); publish wymaga --push; merge pada, gdy
+neutral-PL się pogorszy; base9 (brama Slayera) — regresja >2% = STOP.
+Etapy corpus/mt/retouch idempotentne (--force = przelicz od nowa).
 """
 import argparse
 import csv

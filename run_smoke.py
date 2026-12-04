@@ -1,28 +1,15 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""run_smoke.py — SMOKE lokalnie z CLI (Windows/Linux, ~15-20 min z CUDA).
+"""run_smoke.py — SMOKE z CLI (Win/Linux, ~15-20 min z CUDA).
 
-Cel smoke: przejechac KAZDE ogniwo mechanicznie (dane, MT, redakcja, CPT,
-bench, SFT, eval), ZANIM zainwestujesz czas w pelny run (run_full.py / VAST_RUN.md).
-Model po smoke ma byc SPRAWNY, nie madry.
+Cel: przejechać każde ogniwo mechanicznie przed pełnym runem (run_full.py /
+VAST_RUN.md). Model po smoke ma być sprawny, nie mądry.
+Poglądowo: notebooks/smoke_flow_cthulhu.ipynb.
 
-    python run_smoke.py corpus      # 1.x   korpus EN + rights log (~1 min)
-    python run_smoke.py mt           # 2.1-2 Marian NMT gsarti, subset 12+6 akapitow (~1 min)
-    python run_smoke.py redakcja     # 2.2-2 sanity + kontrola kalek + EuroLLM-1.7B (~2 min)
-    python run_smoke.py cpt          # 3.x   LoRA r32, --epochs 0.5 (~4 realne kroki) (~5-8 min)
-    python run_smoke.py bench1       # 4.x   held-out PPL + generowanie przed/po (widok 4.3)
-    python run_smoke.py qa           # 5.x   12 par z CELOWYMI bledami (mechanika, nie wiedza!)
-    python run_smoke.py sft          # 7.1   init z adaptera CPT, --epochs 1 (~3-5 min)
-    python run_smoke.py eval         # 8.x   eval NA sft_val (sft_test NIETYKALNY w smoke)
-    python run_smoke.py all          # corpus -> eval + podsumowanie
+    python run_smoke.py corpus|mt|redakcja|cpt|bench1|qa|sft|eval|all
 
-Czerwone linie (jak w notebooku notebooks/smoke_flow_cthulhu.ipynb):
-- sft_test NIE jest uzywany — smoke evaluje na sft_val (test palisz RAZ w full).
-- FACTS w stage 'qa' ma CELOWE bledy — smoke trenuje MECHANIKE SFT, nie wiedze.
-- CPT: --epochs 0.5 przy mb2/ga1 => KONTROLA: total optimizer steps > 0.
-- wszystkie etapy uzywaja sciezek wzglednych od roota projektu (dziala Win/Linux).
-
-Pogladowy odpowiednik z wyjasnieniami: notebooks/smoke_flow_cthulhu.ipynb.
+Czerwone linie: sft_test nietykalny (eval na sft_val); FACTS w 'qa' ma celowe
+błędy (mechanika, nie wiedza); CPT --epochs 0.5 przy mb2/ga1 => kroki > 0.
 """
 import argparse
 import csv

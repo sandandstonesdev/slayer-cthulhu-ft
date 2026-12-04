@@ -1,19 +1,14 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""mt_full.py — MT MADLAD-400-3b-mt jako proces w tle, wznawialny po crashu.
-
-Na vast (obraz pytorch, po 'pip install -r requirements.txt'):
+"""mt_full.py — MT MADLAD-400-3b-mt w tle (nohup), wznawialny po crashu.
 
     nohup python scripts/mt_full.py > mt.log 2>&1 &    # ~15-35 min na 4090
-    tail -f mt.log                                     # Ctrl+C nie zabija (nohup + tlo)
+    tail -f mt.log                                     # Ctrl+C nie zabija
 
-Wznowienie: po kazdym batchu dopisuje data/raw/cthulhu_pl_mt.txt.partial
-(JSONL {"i": idx, "text": ...}); po crashu restart wznawia od ostatniego batcha.
-Finalizacja ATOMOWA (tmp + rename) do data/raw/cthulhu_pl_mt.txt, .partial znika.
-Idempotentny: istniejacy wynik = skip; --force przelicza od nowa.
-
-Ta sama logika co full_flow 2.1 / run_full.py mt (MADLAD, batch 4, prefiks <2pl>,
-max_new 1024) — run_full.py mt odpala ten skrypt synchronicznie.
+Po każdym batchu dopisuje .partial (JSONL); restart wznawia od ostatniego
+batcha. Domknięcie atomowe (tmp + rename) do data/raw/cthulhu_pl_mt.txt.
+Idempotentny (--force = od nowa). run_full.py mt odpala ten skrypt
+synchronicznie — jedna implementacja dla trybu sync i tła.
 """
 import argparse
 import json
