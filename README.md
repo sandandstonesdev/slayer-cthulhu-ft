@@ -59,7 +59,7 @@ python run_smoke.py all          # SMOKE lokalnie, cały flow mechanicznie (~15-
 | Redakcja | `utter-project/EuroLLM-1.7B-Instruct` (EU, Apache-2.0, bf16) | `unsloth/Mistral-Small-3.2-24B-Instruct-2506` (4-bit) |
 | Dane | ~12 akapitów + 12 par Q&A | pełny korpus (113 akapitów) + 50-150 par |
 | sft_test | NIEDOTYKANY (eval na val) | palony RAZ (komórka 8.1) |
-| Benchmarki | held-out PPL + generowanie przed/po (widok obok-obok w 4.3) | + brama base9 (repo benchmarks-fabryka-ai) |
+| Benchmarki | WŁASNE: held-out PPL + generowanie przed/po (widok 4.3) | + BRAMA SLAYERA: CodeSOTA, pack @full-run-2026-11 (13 bench), regresja >2% = stop |
 | HF | PUSH_TO_HF=False | datasety + adaptery CPT/SFT (+merged opcjonalnie) |
 | Czas lokalnie | ~15-20 min | MT ~4 h; retusz ~13 h (na 4090/vast: 15-35 min / 1-2 h) |
 
@@ -154,7 +154,8 @@ notebook `notebooks/full_flow_cthulhu.ipynb` jest poglądowy — czytasz go, by 
     python run_full.py corpus -> mt -> retouch -> pl-split -> cpt -> bench1
     # ręcznie: FACTS 50-150 par (notebook 5.1) -> data/cthulhu/sft_facts.jsonl
     python run_full.py qa --facts data/cthulhu/sft_facts.jsonl -> sft
-    python run_full.py eval --burn-test -> merge -> publish --push
+    python run_full.py eval --burn-test -> merge -> base9 -> publish --push
+    # base9 = brama benchmarkow Slayera (CodeSOTA) — lokalnie opcjonalna, na vast wymagana
 
 Lokalnie przez notebook (powoli): 0.1–0.3 → 1.x → 2.1 (MT pełne) → 2.2 (retusz, idempotentny)
 → 2.3–2.5 → 3.2 (`--epochs 3`) → 4.x → 5.1 (popraw FACTS + ≥50 par!) → 7.1 (`--epochs 2`)

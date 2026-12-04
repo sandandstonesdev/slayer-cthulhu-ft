@@ -17,6 +17,7 @@ Na vast.ai sterujesz tym skryptem — każdy etap to jedna komenda (VAST_RUN.md)
     python run_full.py sft                   # 7.1: init z adaptera CPT, --epochs 2
     python run_full.py eval --burn-test       # 8.x: sft_test PALONY RAZ (+ flaga bezpieczeństwa)
     python run_full.py merge                  # 9.1-9.2: merge + brama neutral-PL (<5%)
+    python run_full.py base9                  # 9.3: brama benchmarkow Slayera (CodeSOTA, vast)
     python run_full.py publish --push         # 10.x: datasety + adaptery na HF
     python run_full.py all                    # corpus..bench1 + instrukcje dalej
 
@@ -476,10 +477,118 @@ def stage_merge():
     print("BRAMA NEUTRAL-PL OK")
 
 
+# ---------------------------------------------------------------- 9.3 brama base9
+BENCH_REPO = "slayerlabs/benchmarks-fabryka-ai"
+BASE9_PACK = "@full-run-2026-11"     # pack "9 benchmarkow bazowych" (13 pozycji w paczce)
+
+
+def stage_base9(pack=BASE9_PACK, suite_dir=None):
+    """Brama benchmarkow Slayera (CodeSOTA): parent vs merged, regresja >2% = STOP.
+
+    Suite ma natywny loader Slayera (czyta katalog z config.json bez model_type
+    + model.safetensors + tokenizer.json), wiec:
+      - parent  = oryginalny pakiet bazy (folder z _download_folder),
+      - merged  = katalog zbudowany z outputs/cthulhu_merged.pt.
+    Lokalnie etap tez zadziala, ale to krok na vast (GPU + czas).
+    """
+    import shutil
+    from safetensors.torch import save_file
+    from slayer_common import BASES, _download_folder
+
+    banner("9.3 · Brama benchmarkow Slayera (CodeSOTA, pack %s): parent vs merged" % pack)
+    suite = Path(suite_dir) if suite_dir else ROOT.parent / "benchmarks-fabryka-ai"
+    if not suite.exists():
+        print(f"klonuje {BENCH_REPO}...")
+        r = subprocess.run(["git", "clone", f"https://github.com/{BENCH_REPO}.git", str(suite)])
+        if r.returncode != 0:
+            raise SystemExit(f"STOP: klon {BENCH_REPO} nieudany")
+    bench_pkg = suite / "benchmarks"
+    assert bench_pkg.is_dir(), f"brak {bench_pkg} (nieoczekiwany layout suite'u)"
+
+    # 1) katalog modelu MERGED (akcesoria z bazy + wagi merged jako safetensors)
+    folder = _download_folder(BASES["1.10"])
+    mdir = BENCH / "base9" / "merged"
+    mdir.mkdir(parents=True, exist_ok=True)
+    for acc in ("config.json", "tokenizer.json", "load_slayer.py", "train_gpt_ref_r23.py"):
+        shutil.copy(folder / acc, mdir / acc)
+    payload = torch.load(OUT / "cthulhu_merged.pt", map_location="cpu", weights_only=False)
+    sd = {k: v.detach().to(torch.bfloat16).contiguous().clone()
+          for k, v in payload["model"].items()}
+    save_file(sd, str(mdir / "model.safetensors"))
+    print(f"katalog merged: {mdir} | tensorow: {len(sd)}")
+
+    # 2) srodowisko suite'u (uv; na vast: pip install uv, idempotentnie)
+    if subprocess.run(["uv", "--version"], capture_output=True).returncode != 0:
+        print("uv nieobecny — instaluje przez pip...")
+        r = subprocess.run([sys.executable, "-m", "pip", "install", "-q", "uv"])
+        if r.returncode != 0:
+            raise SystemExit("STOP: zainstaluj uv (pip install uv) i odpal etap ponownie")
+    r = subprocess.run(["uv", "sync", "--extra", "eval", "--python", "3.12"], cwd=bench_pkg)
+    if r.returncode != 0:
+        raise SystemExit("STOP: uv sync --extra eval nieudany (patrz docs/running.md suite'u)")
+
+    # 3) runy: parent (oryginalny pakiet bazy) i merged — te same ustawienia
+    runs = BENCH / "base9"
+
+    def run_suite(model_dir, out_name):
+        out = runs / out_name
+        cmd = ["uv", "run", "python", "-m", "codesota.runner",
+               "--benchmarks", pack, "--loader", "slayer",
+               "--model", str(model_dir), "--out", str(out)]
+        print("$", " ".join(cmd))
+        r = subprocess.run(cmd, cwd=bench_pkg)
+        if r.returncode != 0:
+            print(f"UWAGA: runner ({out_name}) zwrocil kod {r.returncode} "
+                  "(1 = czesc benchmarkow niescored — patrz index.json)")
+
+    run_suite(folder, "runs-parent")
+    run_suite(mdir, "runs-merged")
+
+    # 4) brama: porownaj 'value' z index.json obu runow (regresja >2% = STOP)
+    def load_index(out):
+        idx = Path(out) / "index.json"
+        assert idx.is_file(), f"brak {idx} — run nie przeszedl; sprawdz logi runnera"
+        return json.load(open(idx, encoding="utf-8"))
+
+    def rowmap(rows):
+        out = {}
+        for r in rows:
+            bid = r.get("benchmark") or r.get("id") or r.get("name")
+            assert bid, f"nieznany format index.json: {list(r)[:6]}"
+            out[bid] = r
+        return out
+
+    pm = rowmap(load_index(runs / "runs-parent"))
+    mm = rowmap(load_index(runs / "runs-merged"))
+    assert set(pm) == set(mm), f"rozne zbiory benchmarkow: {set(pm) ^ set(mm)}"
+
+    print(f"\n{'benchmark':28s} {'parent':>8s} {'merged':>8s}  delta")
+    bad = []
+    for bid in sorted(pm):
+        pv, mv = pm[bid].get("value"), mm[bid].get("value")
+        if pv is None or mv is None:
+            print(f"{bid:28s} {str(pm[bid].get('state')):>8s} {str(mm[bid].get('state')):>8s}  BRAK VALUE")
+            bad.append(bid)
+            continue
+        rel = (mv - pv) / pv if pv else 0.0
+        verdict = "OK" if rel >= -0.02 else "REGRESJA"
+        if verdict != "OK":
+            bad.append(bid)
+        print(f"{bid:28s} {pv:8.4f} {mv:8.4f}  {rel:+.2%} {verdict}")
+    if bad:
+        raise SystemExit(f"BRAMA BASE9 NIE PRZESZLA: {bad} — mniej epok CPT/SFT i powtorz "
+                         "(kryterium: brak regresji >2%; brak value = bramka zamknieta)")
+    print("\nBRAMA BENCHMARKOW SLAYERA OK — mozesz publish --push")
+    print("karta modelu: liczby z PRZECINKIEM dziesietnym; LICZBY.json tylko przez skrypt suite'u")
+
+
 # ---------------------------------------------------------------- 10.x publish
 def stage_publish(push=False, ns=NS_DEFAULT):
     banner("10.x · Publikacja HF: datasety CPT/SFT + adaptery (+ merged opcjonalnie)")
     assert push, "publikacja wymaga --push (i wcześniejszego 'huggingface-cli login')"
+    if not (BENCH / "base9" / "runs-merged" / "index.json").is_file():
+        print("UWAGA (czerwona linia): brama benchmarkow Slayera (base9) NIE byla liczona "
+              "w tym runie. Na vast uruchom 'run_full.py base9' przed publish.")
     from datasets import Dataset, DatasetDict
     from huggingface_hub import HfApi
     from slayer_common import BASES, _download_folder
@@ -560,12 +669,17 @@ Adapter: adapter_last.pt (r32/alpha32, init z adaptera CPT). Kontekst: template
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("stage", choices=["corpus", "mt", "retouch", "pl-split", "cpt",
-                                      "bench1", "qa", "sft", "eval", "merge", "publish", "all"])
+                                      "bench1", "qa", "sft", "eval", "merge", "base9",
+                                      "publish", "all"])
     ap.add_argument("--facts", default=None, help="jsonl z parami Q&A (stage qa)")
     ap.add_argument("--burn-test", action="store_true",
                     help="stage eval: świadome spalenie sft_test (RAZ!)")
     ap.add_argument("--push", action="store_true", help="stage publish: naprawdę wysyłaj na HF")
     ap.add_argument("--ns", default=NS_DEFAULT, help="namespace HF (publish)")
+    ap.add_argument("--pack", default=BASE9_PACK,
+                    help="pack benchmarkow suite'u (stage base9; domyslnie %s)" % BASE9_PACK)
+    ap.add_argument("--suite-dir", default=None,
+                    help="katalog klonu benchmarks-fabryka-ai (stage base9; domyslnie sasiad projektu)")
     ap.add_argument("--force", action="store_true",
                     help="przelicz etapy idempotentne od nowa (corpus/mt/retouch)")
     args = ap.parse_args()
@@ -591,6 +705,8 @@ def main():
         stage_eval(args.burn_test)
     elif args.stage == "merge":
         stage_merge()
+    elif args.stage == "base9":
+        stage_base9(args.pack, args.suite_dir)
     elif args.stage == "publish":
         stage_publish(args.push, args.ns)
     elif args.stage == "all":

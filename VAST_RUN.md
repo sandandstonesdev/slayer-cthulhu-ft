@@ -56,11 +56,22 @@ Między `bench1` a `sft` jest JEDEN krok ręczny (wymaga człowieka, nie GPU):
 python run_full.py qa --facts data/cthulhu/sft_facts.jsonl   # dekontaminacja + split (test zamknięty)
 python run_full.py sft       # 7.1  init z adaptera CPT, --epochs 2 (~3 min)
 python run_full.py eval --burn-test   # 8.x sft_test PALONY RAZ (flaga chroni przed omyłką)
-python run_full.py merge      # 9.x  merge + brama neutral-PL (delta CE < +0.05, inaczej STOP)
+python run_full.py merge      # 9.1-9.2 merge + brama neutral-PL (delta CE < +0.05, inaczej STOP)
+python run_full.py base9      # 9.3 brama benchmarkow SLAYERA (CodeSOTA, pack @full-run-2026-11)
 python run_full.py publish --push     # 10.x datasety + adaptery na HF (wcześniej: huggingface-cli login)
 ```
 
 Całość bez retuszu: ~1,5 h / ~0,7 USD. Z retuszem: ~3 h / ~1,5 USD (4090 @ 0,42 USD/h).
+
+## Benchamarki: lokalne vs slayerowe
+
+- LOKALNIE (smoke i full): wlasne benchi projektu — held-out PPL (`bench1`) + tematyczne
+  generowanie przed/po z widokiem obok-obok. Bez zewnetrznych suite'ow, dziala na 4 GB VRAM.
+- NA VAST: dodatkowo brama benchmarkow SLAYERA — suite `slayerlabs/benchmarks-fabryka-ai`
+  (CodeSOTA) z natywnym loaderem Slayera: `run_full.py base9` klonuje repo, buduje katalog
+  merged, odpala parent vs merged na packu `@full-run-2026-11` (13 benchmarkow) i porownuje
+  `value` z `index.json` (regresja >2% = STOP). `uv` doinstaluje sie przez pip, jesli brak.
+  Czerwona linia: publish bez przejscia base9 = tylko z wyraznym ostrzezeniem.
 
 ## Praktyki
 
