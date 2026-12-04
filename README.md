@@ -8,6 +8,7 @@ na „The Call of Cthulhu" (EN, PD) z maszynowym tłumaczeniem i redakcją na PL
 ```
 slayer-cthulhu-mt-projekt/
 ├── README.md                ← ten plik (start here)
+├── LICENSE                  ← kod projektu na MIT
 ├── SETUP_WORKSPACE.md       ← env, kernel, git lokalny, snapshoty (raz na maszynie)
 ├── VAST_RUN.md              ← pełny run na vast.ai w kilku komendach (GUI/terminal, nohup, destroy)
 ├── environment.yml          ← odtworzenie env cthulhu (conda; działa na vast.ai)
@@ -145,6 +146,12 @@ Lokalnie przez notebook (powoli): 0.1–0.3 → 1.x → 2.1 (MT pełne) → 2.2 
 → 8.1 (test RAZ) → 9.1–9.3 (merge + neutral + brama base9) → 10.x (HF).
 
 ## Licencje i prawa
+
+### Kod projektu
+
+Kod (skrypty, notebooki, `slayer-ft/`) — **MIT** (`LICENSE`). Modele użyte w pipeline
+zachowują własne licencje (Apache-2.0), treści — prawa jak niżej; MIT nie zastępuje ich
+atrybucji w rights logu.
 
 ### Atrybucje (wszystkie modele Apache-2.0)
 
