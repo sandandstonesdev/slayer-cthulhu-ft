@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """run_full.py — pełny run Cthulhu-MT z CLI (vast.ai / lokalnie z CUDA).
 
-Notebook full_flow_cthulhu.ipynb jest POGLĄDOWY: te same etapy, wyjaśnienia i liczby.
+Notebook notebooks/full_flow_cthulhu.ipynb jest POGLĄDOWY: te same etapy, wyjaśnienia i liczby.
 Na vast.ai sterujesz tym skryptem — każdy etap to jedna komenda (VAST_RUN.md).
 
     pip install -r requirements.txt          # torch już jest w obrazie pytorch

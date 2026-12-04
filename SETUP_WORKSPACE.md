@@ -31,7 +31,8 @@ setx HF_HOME D:\hf-cache
 ## Na codzien
 
 ### Testy po kazdej podmianie slayer-ft
-Podwojne klikniecie `run_tests.cmd` (albo: `cd slayer-ft && python tests\test_conventions.py`).
+`run_tests.cmd` (2x klik) na Windows; `./run_tests.sh` na Linux/vast.
+Nadpisanie pythona: `CTHULHU_PYTHON=<sciezka>`. Zamiennie: `cd slayer-ft && python tests/test_conventions.py`.
 7 testow, offline, CPU, ok. 2 s — pewność ze dane/LoRA/trening trzymaja konwencje,
 zanim odpalisz GPU.
 
@@ -42,7 +43,8 @@ tar -a -c -f ..\cthulhu-run-%DATE%.zip data outputs bench
 ```
 
 ### Kolejnosc przy rozpakowaniu / po przerwie
-rozpakuj (lub `git pull`/checkout) -> `run_tests.cmd` (7 x OK) -> notebook
+rozpakuj (lub `git pull`/checkout) -> testy (`run_tests.cmd` / `./run_tests.sh`, 7 x OK)
+-> smoke: `python run_smoke.py all` (CLI) albo notebook `notebooks/smoke_flow_cthulhu.ipynb`
 (jak testy przechodza, kernel moze bezpiecznie ruszyc od smoke 0.2).
 
 ## vast.ai (pelny run)

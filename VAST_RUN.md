@@ -1,6 +1,6 @@
 # VAST_RUN — pełny run Cthulhu-MT na vast.ai w kilku komendach
 
-Notebook `full_flow_cthulhu.ipynb` jest **poglądowy** (te same etapy i wyjaśnienia).
+Notebook `notebooks/full_flow_cthulhu.ipynb` jest **poglądowy** (te same etapy i wyjaśnienia).
 Na vast.ai steruje skrypt `run_full.py` — notebooka nie odpalasz na instancji.
 
 ## Maszyna (patrz szczegóły: `slayer-ft/VAST.md`)
@@ -15,7 +15,7 @@ cd /workspace            # wgraj archiwum projektu drag&drop do JupyterLab i roz
 cd slayer-cthulhu-mt-projekt-v4
 pip install -q -r requirements.txt        # bez torcha (jest w obrazie)
 export HF_HOME=/root/hf-cache             # cache poza dyskiem obrazu
-cd slayer-ft && python tests/test_conventions.py && cd ..   # 7 x OK zanim odpalisz GPU
+./run_tests.sh               # 7 x OK zanim odpalisz GPU (Linux; Windows: run_tests.cmd)
 ```
 
 ## Run — po jednej komendzie na etap (każda drukuje co robi)

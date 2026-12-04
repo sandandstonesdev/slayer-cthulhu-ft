@@ -1,14 +1,27 @@
 @echo off
-REM Testy konwencji slayer-ft — offline, CPU, ok. 2 s (7 testow).
-REM Odpalanie: podwojne klikniecie albo z konsoli. Bez envu cthulhu sprobuje pythona z PATH.
+REM Testy konwencji slayer-ft — offline, CPU, ok. 2 s (7 testow). Windows.
+REM Odpalanie: podwojne klikniecie albo z konsoli.
+REM Nadpisie pythona:   set CTHULHU_PYTHON=D:\envs\cthulhu\python.exe
+REM Kolejnosc szukania: CTHULHU_PYTHON -^> env cthulhu w standardowej lokalizacji
+REM                     minicondy/anacondy -^> python z PATH.
 setlocal
 cd /d "%~dp0slayer-ft"
 
-set "PY=%USERPROFILE%\miniconda3\envs\cthulhu\python.exe"
-if exist "%PY%" goto run
+if defined CTHULHU_PYTHON (
+    set "PY=%CTHULHU_PYTHON%"
+    goto run
+)
+if exist "%USERPROFILE%\miniconda3\envs\cthulhu\python.exe" (
+    set "PY=%USERPROFILE%\miniconda3\envs\cthulhu\python.exe"
+    goto run
+)
+if exist "%USERPROFILE%\anaconda3\envs\cthulhu\python.exe" (
+    set "PY=%USERPROFILE%\anaconda3\envs\cthulhu\python.exe"
+    goto run
+)
 where python >nul 2>nul
 if errorlevel 1 (
-    echo Brak pythona: ani env cthulhu, ani PATH. Patrz SETUP_WORKSPACE.md.
+    echo Brak pythona: ustaw CTHULHU_PYTHON albo zainstaluj env cthulhu ^(SETUP_WORKSPACE.md^).
     goto end
 )
 set "PY=python"
@@ -17,10 +30,10 @@ set "PY=python"
 "%PY%" -X utf8 tests\test_conventions.py
 if errorlevel 1 (
     echo.
-    echo TESTY NIE PRZESZLY — nie odpalaj notebookow, napraw najpierw.
+    echo TESTY NIE PRZESZLY — nie odpalaj notebookow ani run_smoke/run_full.
 ) else (
     echo.
-    echo 7 x OK — mozesz odpalac notebooki.
+    echo 7 x OK — mozesz odpalac notebooki i skrypty runu.
 )
 
 :end

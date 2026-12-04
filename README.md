@@ -7,19 +7,20 @@ na „The Call of Cthulhu" (EN, PD) z maszynowym tłumaczeniem i redakcją na PL
 
 ```
 slayer-cthulhu-mt-projekt/
-├── README_CTHULHU_MT.md      ← ten plik (start here)
-├── SETUP_WORKSPACE.md        ← komendy porzadkujace prace (env, kernel, git lokalny, testy, snapshoty)
-├── environment.yml           ← odtworzenie env cthulhu (conda; przydatne tez na vast.ai)
-├── requirements.txt          ← to samo po stronie pip (+ full_flow: bnb, datasets, gitpython)
-├── run_tests.cmd             ← 2x klik = testy konwencji slayer-ft (7 x OK, offline, ~2 s)
-├── .gitignore / .gitattributes ← git trzyma tylko kod i notebooki; EOL normalizowane uniwersalnie
-├── run_full.py             ← FULL RUN Z CLI (vast.ai): python run_full.py <etap> — notebook full jest poglądowy
-├── scripts/mt_full.py      ← MT MADLAD w tle (nohup), wznowienie po crashu (.partial), atomowe domknięcie
-├── scripts/retusz_full.py  ← retusz Mistral-Small w tle, wznowienie per akapit, idempotentny
-├── VAST_RUN.md             ← pełny run na vast.ai w kilku komendach (GUI/terminal, nohup, destroy)
-├── smoke_flow_cthulhu.ipynb  ← LOCAL E2E: mało danych, lekkie modele, cały flow w ~15-20 min
-├── full_flow_cthulhu.ipynb   ← FULL POGLĄDOWY: te same etapy co run_full.py + wyjaśnienia
-└── slayer-ft/                ← kod treningowy (v4)
+├── README.md                ← ten plik (start here)
+├── SETUP_WORKSPACE.md       ← env, kernel, git lokalny, snapshoty (raz na maszynie)
+├── VAST_RUN.md              ← pełny run na vast.ai w kilku komendach (GUI/terminal, nohup, destroy)
+├── environment.yml          ← odtworzenie env cthulhu (conda; działa na vast.ai)
+├── requirements.txt         ← to samo po stronie pip (+ full: bnb, datasets, gitpython)
+├── run_tests.cmd / .sh      ← testy konwencji (2x klik / ./run_tests.sh; 7 x OK, ~2 s)
+├── run_smoke.py             ← SMOKE Z CLI: python run_smoke.py <etap|all> (~15-20 min z CUDA)
+├── run_full.py              ← FULL Z CLI: python run_full.py <etap> (czerwone linie wbudowane)
+├── scripts/mt_full.py       ← MT MADLAD w tle (nohup), wznowienie po crashu, atomowe domknięcie
+├── scripts/retusz_full.py   ← retusz Mistral-Small w tle, wznowienie per akapit
+├── notebooks/               ← notebooki POGLĄDOWE (wyjaśniają CO i DLACZEGO)
+│   ├── smoke_flow_cthulhu.ipynb   ← lustr run_smoke.py, etap po etapie
+│   └── full_flow_cthulhu.ipynb    ← lustr run_full.py + brama base9 + publikacja HF
+└── slayer-ft/               ← kod treningowy (v4)
     ├── slayer_common.py      ← loader bazy (SHA-verified), tokenizer
     ├── data_io.py            ← JEDYNE miejsce wiedzące o formacie npz (CPT stream / SFT ragged)
     ├── lora.py               ← LoRA na nn.Linear (czytelna, z typami; r32/alpha32 konwencja)
@@ -27,10 +28,26 @@ slayer-cthulhu-mt-projekt/
     ├── train.py              ← CPT/SFT × LoRA/full; zapisuje lora_rank/alpha w payloadzie
     ├── bench.py              ← held-out PPL: baza vs adapter (scaling=0, bez kopiowania wag)
     ├── generate.py           ← generowanie (baza / adapter / merged)
-    ├── merge_adapter.py      ← zwiniecie LoRA do wag (pełny checkpoint natywny)
-    ├── tests/test_conventions.py  ← testy offline (CPU, bez wag): labele, padding, LoRA, data_io
+    ├── merge_adapter.py     ← zwinięcie LoRA do wag (pełny checkpoint natywny)
+    ├── tests/test_conventions.py  ← testy offline (CPU, bez wag)
     ├── runtime/              ← moduły z oficjalnych tutorials
-    └── VAST.md               ← runbook vast.ai
+    └── VAST.md               ← runbook vast.ai (szczegóły maszyn)
+```
+
+Ścieżki wszędzie są względne od roota projektu — działa identycznie na Windows i Linux.
+Artefakty runów (`data/`, `outputs/`, `bench/`, wagi, logi) są poza gitem (`.gitignore`).
+
+## Szybki start
+
+```bash
+# raz: env (patrz SETUP_WORKSPACE.md) — albo istniejący conda env "cthulhu"
+run_tests.cmd          # Windows; na Linux/vast: ./run_tests.sh  (7 x OK zanim ruszysz GPU)
+
+python run_smoke.py all          # SMOKE lokalnie, cały flow mechanicznie (~15-20 min z CUDA)
+# albo etap po etapie: corpus -> mt -> redakcja -> cpt -> bench1 -> qa -> sft -> eval
+# poglądowo: notebooks/smoke_flow_cthulhu.ipynb (te same etapy + wyjaśnienia)
+
+# pełny run (vast.ai): VAST_RUN.md — run_full.py etap po etapie (GUI albo nohup w tle)
 ```
 
 ## Dwa notebooki, jeden kod
@@ -113,7 +130,7 @@ Smoke odświeżony o wszystkie nasze błędy i doświadczenia — patrz „Lekcj
 Pracuj z folderem projektu otwartym w VS Codium, kernel Jupyter **cthulhu**.
 Gdy prosisz o poprawkę, cytuj nazwy z tego pliku — jednoznacznie:
 
-- **komórki**: `smoke 2.3` = notebook `smoke_flow_cthulhu.ipynb`, komórka `# 2.3 · ...`
+- **komórki**: `smoke 2.3` = notebook `notebooks/smoke_flow_cthulhu.ipynb`, komórka `# 2.3 · ...`
   (numer w komentarzu pierwszej linii komórki; w VSCodium Ctrl+F po „# 2.3");
 - **skrypty**: `slayer-ft/data_io.py`, `slayer-ft/train.py` itd.;
 - **konwencje**: cytuj numer (np. „K4") z sekcji „Konwencje" powyżej;
@@ -121,16 +138,18 @@ Gdy prosisz o poprawkę, cytuj nazwy z tego pliku — jednoznacznie:
 
 Checklist uruchomienia (smoke, Windows, env cthulhu):
 1. Rozpakuj paczkę; otwórz folder w VSCodium; wybierz kernel `cthulhu`.
-2. `smoke 0.1` → `0.2` (check v4 — wszystko True z paczki).
+2. `smoke 0.1` → `0.2` (check v4 — wszystko True z paczki). Notebook sam chadruje z `notebooks/` do roota.
 3. `1.1`–`1.4` (korpus EN) → `2.1`–`2.4` (MT Marian NMT gsarti + redakcja EuroLLM-1.7B) → `3.x` (CPT) →
    `4.x` (bench) → `5.x`–`6.1` (Q&A) → `7.1` (SFT) → `8.1`–`8.3` (eval + interaktywne promptowanie).
+   Ekwiwalent CLI wszystkiego naraz: `python run_smoke.py all`.
 4. Komórki `!cd slayer-ft && ...` z kontynuacją `\` to poprawny IPython — checker składni
    może je fałszywie flagować; jeśli padły na Windowsie, zamień na `cd` bez `!` w cmd.
-5. Testy offline: `run_tests.cmd` z roota (2x klik) albo `cd slayer-ft && python tests\test_conventions.py` (7 × OK).
+5. Testy offline: `run_tests.cmd` z roota (2x klik; Linux: `./run_tests.sh`) albo
+   `cd slayer-ft && python tests/test_conventions.py` (7 × OK).
    Git: na razie TYLKO LOKALNIE (bez remota) — komendy w `SETUP_WORKSPACE.md`.
 
 Kolejność pełnego runu: na vast.ai steruje **`run_full.py`** (komendy i praktyki: `VAST_RUN.md`);
-notebook `full_flow_cthulhu.ipynb` jest poglądowy — czytasz go, by rozumieć etapy:
+notebook `notebooks/full_flow_cthulhu.ipynb` jest poglądowy — czytasz go, by rozumieć etapy:
 
     python run_full.py corpus -> mt -> retouch -> pl-split -> cpt -> bench1
     # ręcznie: FACTS 50-150 par (notebook 5.1) -> data/cthulhu/sft_facts.jsonl
